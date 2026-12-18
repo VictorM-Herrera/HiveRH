@@ -210,6 +210,8 @@ PATCH {{baseUrl}}/api/accounts/{{accountIdentifier}}/rol
 
 Auth sugerida: `Bearer {{adminToken}}`. STAFF puede asignar roles que no sean `ADMIN`.
 
+El rol de la cuenta principal `admin` está protegido. Intentar cambiarlo devuelve `403`.
+
 Path params:
 
 - `accountIdentifier`: requerido. Usuario o email. Si la cuenta fue creada automaticamente para un empleado, suele ser el DNI.
@@ -234,6 +236,8 @@ PATCH {{baseUrl}}/api/accounts/me/email
 
 Auth: cualquier token valido.
 
+La cuenta principal `admin` no puede editar su email por API. `admin@hiverh.com` está reservado para esa cuenta.
+
 Body raw JSON:
 
 ```json
@@ -253,6 +257,8 @@ PATCH {{baseUrl}}/api/accounts/me/password
 ```
 
 Auth: cualquier token valido.
+
+La cuenta principal `admin` no puede cambiar su contraseña por API. Cualquier intento devuelve `403`.
 
 Body raw JSON:
 

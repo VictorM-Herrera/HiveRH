@@ -25,7 +25,7 @@ Ultima actualizacion: 2026-10-29.
 - `GET /api/vacations/me` permite consultar en forma paginada las vacaciones del empleado vinculado, con filtros por estado y rango de fechas.
 - Certificados PDF asociados a licencias.
 - Swagger/OpenAPI disponible en `/swagger-ui.html`.
-- Demo cleanup scheduler existe y es opt-in por variables.
+- El scheduler de demo restaura un estado base versionado y se habilita con `DEMO_RESET_ENABLED`.
 - Tests unitarios disponibles para account, employee, security authorization, refresh tokens/cookies, work schedule, work request y payroll.
 - Empleados tienen avatar por defecto y endpoints para guardar/consultar foto de perfil.
 
@@ -71,7 +71,7 @@ Ultima actualizacion: 2026-10-29.
 ## Bugs o riesgos visibles
 
 - `ddl-auto: update` modifica el esquema automaticamente y no reemplaza una estrategia formal de migraciones; revisar su uso antes de apuntar a una base con datos importantes.
-- El scheduler de demo cleanup hace deletes fisicos sobre tablas operativas cuando esta habilitado; revisar variables antes de activarlo.
+- El reset elimina físicamente datos operativos y repuebla cuentas de prueba y catálogos desde el estado base en la misma transacción. Activarlo solo en una base de demo aislada.
 - El scheduler depende de nombres de tablas hardcodeados; cualquier rename de entidad/tabla exige actualizarlo.
 - Warnings de compilacion observados en corridas previas:
   - Lombok `@Builder` ignora inicializadores en algunas entidades si no usan `@Builder.Default`.
@@ -94,6 +94,6 @@ Ultima actualizacion: 2026-10-29.
 - El primer admin debe nacer por SQL manual, data initializer, migracion o variable de entorno?
 - Register se mantiene solo para admins sin empleado asociado o se eliminara por completo mas adelante?
 - Vacaciones/licencias deben borrarse fisicamente o pasar a `CANCELLED` para conservar historial?
-- El scheduler de demo cleanup se usara solo en Railway/demo o tambien localmente?
+- Falta definir el estado base definitivo de la demo y la forma de mantener activa la réplica al horario del reset.
 - `ddl-auto: update` es la estrategia intencional para desarrollo y que valor se usara en demo/produccion?
 - La documentacion final debe considerar `STAFF` como nombre visible para usuarios o mostrarlo como "Recursos Humanos" en textos de negocio?

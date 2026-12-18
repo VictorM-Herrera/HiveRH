@@ -1,0 +1,104 @@
+{
+  "branches": [
+    {
+      "name": "Central",
+      "city": "Buenos Aires",
+      "address": "Oficina ficticia central"
+    },
+    {
+      "name": "Anexo",
+      "city": "Buenos Aires",
+      "address": "Oficina ficticia anexo"
+    }
+  ],
+  "departments": [
+    "Operaciones",
+    "Recursos Humanos"
+  ],
+  "positions": [
+    "Auxiliar",
+    "Analista de RRHH"
+  ],
+  "employees": [
+    {
+      "dni": "99000001",
+      "firstName": "Alex",
+      "lastName": "Demo",
+      "phone": "0000000000",
+      "genre": "MALE",
+      "city": "Buenos Aires",
+      "address": "Domicilio ficticio",
+      "birthDate": "1995-01-15",
+      "hireDate": "2024-01-15",
+      "baseSalary": 350000,
+      "role": "EMPLOYEE",
+      "branch": "Central",
+      "department": "Operaciones",
+      "position": "Auxiliar"
+    },
+    {
+      "dni": "99000002",
+      "firstName": "Mora",
+      "lastName": "Demo",
+      "phone": "0000000000",
+      "genre": "FEMALE",
+      "city": "Buenos Aires",
+      "address": "Domicilio ficticio",
+      "birthDate": "1995-01-15",
+      "hireDate": "2024-01-15",
+      "baseSalary": 350000,
+      "role": "EMPLOYEE",
+      "branch": "Central",
+      "department": "Operaciones",
+      "position": "Auxiliar"
+    },
+    {
+      "dni": "99000003",
+      "firstName": "Sam",
+      "lastName": "Demo",
+      "phone": "0000000000",
+      "genre": "NON_BINARY",
+      "city": "Buenos Aires",
+      "address": "Domicilio ficticio",
+      "birthDate": "1995-01-15",
+      "hireDate": "2024-01-15",
+      "baseSalary": 350000,
+      "role": "EMPLOYEE",
+      "branch": "Anexo",
+      "department": "Operaciones",
+      "position": "Auxiliar"
+    },
+    {
+      "dni": "99000004",
+      "firstName": "Vera",
+      "lastName": "Demo",
+      "phone": "0000000000",
+      "genre": "FEMALE",
+      "city": "Buenos Aires",
+      "address": "Domicilio ficticio",
+      "birthDate": "1995-01-15",
+      "hireDate": "2024-01-15",
+      "baseSalary": 490000,
+      "role": "STAFF",
+      "branch": "Central",
+      "department": "Recursos Humanos",
+      "position": "Analista de RRHH"
+    },
+    {
+      "dni": "99000005",
+      "firstName": "Nico",
+      "lastName": "Demo",
+      "phone": "0000000000",
+      "genre": "MALE",
+      "city": "Buenos Aires",
+      "address": "Domicilio ficticio",
+      "birthDate": "1995-01-15",
+      "hireDate": "2024-01-15",
+      "baseSalary": 490000,
+      "role": "STAFF",
+      "branch": "Anexo",
+      "department": "Recursos Humanos",
+      "position": "Analista de RRHH"
+    }
+  ]
+}

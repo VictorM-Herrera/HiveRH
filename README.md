@@ -42,12 +42,11 @@ La aplicacion toma su configuracion desde `src/main/resources/application.yaml`.
 | `REFRESH_COOKIE_SECURE` | Envia la cookie solo por HTTPS; usar `false` unicamente en local HTTP | `true` |
 | `REFRESH_COOKIE_SAME_SITE` | Politica SameSite de las cookies de auth | `Strict` |
 | `FRONTEND_ORIGINS` | Allowlist CORS exacta, separada por comas | `http://localhost:4200` |
-| `DEMO_CLEANUP_ENABLED` | Activa la limpieza automatica de datos demo | `false` |
-| `DEMO_CLEANUP_DAILY_CRON` | Cron diario de limpieza | `0 0 4 * * *` |
-| `DEMO_CLEANUP_ZONE` | Zona horaria del cron | `UTC` |
-| `DEMO_CLEANUP_MAX_RECORDS` | Cantidad maxima de registros antes de limpiar | `5000` |
-| `DEMO_CLEANUP_INCLUDE_CATALOG_DATA` | Tambien borra sucursales, departamentos, puestos y conceptos de liquidacion | `true` |
-| `DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS` | Usuarios que nunca se borran, separados por coma | `admin` |
+| `DEMO_RESET_ENABLED` | Habilita el reset diario de demo | `false` |
+| `DEMO_RESET_CRON` | Cron de Spring | `0 0 4 * * *` |
+| `DEMO_RESET_ZONE` | Zona horaria del cron | `America/Argentina/Buenos_Aires` |
+| `DEMO_RESET_BASELINE` | Recurso JSON del estado base | `classpath:demo/baseline.example.json` |
+| `DEMO_RESET_ADMIN_PASSWORD` | Contraseña del admin de demo, requerida si se habilita el reset | — |
 
 Ejemplo:
 
@@ -64,12 +63,11 @@ REFRESH_COOKIE_NAME=hiverh_refresh
 REFRESH_COOKIE_SECURE=false
 REFRESH_COOKIE_SAME_SITE=Strict
 FRONTEND_ORIGINS=http://localhost:4200
-DEMO_CLEANUP_ENABLED=false
-DEMO_CLEANUP_DAILY_CRON=0 0 4 * * *
-DEMO_CLEANUP_ZONE=UTC
-DEMO_CLEANUP_MAX_RECORDS=5000
-DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true
-DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS=admin
+DEMO_RESET_ENABLED=false
+DEMO_RESET_CRON=0 0 4 * * *
+DEMO_RESET_ZONE=America/Argentina/Buenos_Aires
+DEMO_RESET_BASELINE=classpath:demo/baseline.example.json
+DEMO_RESET_ADMIN_PASSWORD=
 ```
 
 Para Gmail se recomienda usar una password de aplicacion, no la password personal de la cuenta.
@@ -96,20 +94,15 @@ Hibernate esta configurado con `ddl-auto: update`, por lo que puede crear o actu
 
 La aplicacion espera que exista al menos una cuenta administradora en la base usada para probar el sistema.
 
-## Limpieza de demo
+## Reset diario de demo
 
-Para entornos publicos de prueba se puede activar una limpieza automatica de datos. El job borra datos operativos y, si `DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true`, tambien borra catalogos creados desde Swagger. Los usuarios indicados en `DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS` no se eliminan.
+El scheduler restaura el estado base a las 04:00 de Buenos Aires. Para usar medianoche, configurá `DEMO_RESET_CRON=0 0 0 * * *`. El reset se ejecuta en una sola transacción y reemplaza los datos operativos, las cuentas de prueba y los catálogos gestionados por el ejemplo. También elimina las sesiones de refresh. Los access tokens ya emitidos conservan su expiración normal.
 
-En Railway se recomienda activarlo con variables de entorno, por ejemplo:
+Partí del [estado base de ejemplo](src/main/resources/demo/baseline.example.json), que incluye tres empleados `EMPLOYEE`, dos `STAFF`, sucursales, departamentos y puestos. Adaptalo con datos ficticios y seleccioná el recurso con `DEMO_RESET_BASELINE` (`classpath:` o `file:`). El reset recrea empleados y catálogos con IDs nuevos. Los usuarios de prueba arrancan con su DNI como contraseña inicial.
 
-```properties
-DEMO_CLEANUP_ENABLED=true
-DEMO_CLEANUP_DAILY_CRON=0 0 4 * * *
-DEMO_CLEANUP_ZONE=UTC
-DEMO_CLEANUP_MAX_RECORDS=1000
-DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true
-DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS=admin
-```
+La cuenta principal conserva su ID cuando ya existe, recupera el email `admin@hiverh.com` y toma la contraseña de `DEMO_RESET_ADMIN_PASSWORD`. Para usar `123`, configurala solo en una demo aislada con datos ficticios. El email, la contraseña y el rol de `admin` están protegidos frente a cambios por API, incluso con el reset deshabilitado.
+
+Para habilitarlo, confirmá que `DB_URL` apunta a la base de demo y configurá `DEMO_RESET_ENABLED=true` y `DEMO_RESET_ADMIN_PASSWORD`. Las variables anteriores `DEMO_CLEANUP_*` ya no disparan un job. El scheduler requiere una sola réplica de la API activa al horario elegido. Si está suspendida o en sleep en ese momento, se pierde esa ejecución.
 
 ## Ejecucion local
 

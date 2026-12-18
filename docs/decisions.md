@@ -78,7 +78,7 @@ Ultima actualizacion: 2026-10-21.
 ### Cuenta principal protegida
 
 - Fecha aproximada: agosto 2026.
-- Decision: la cuenta con username literal `admin` no debe poder darse de baja desde el flujo de empleado.
+- Decision: la cuenta `admin` no puede darse de baja ni cambiar de usuario desde el flujo de empleado. La API protege también su email, contraseña y rol.
 - Motivo: conservar acceso administrativo principal.
 - Consecuencia: cambios en baja de empleados deben mantener esta proteccion.
 
@@ -132,12 +132,11 @@ Ultima actualizacion: 2026-10-21.
 - Motivo: `STAFF` y `ADMIN` tambien pueden ser empleados si fueron creados por el flujo normal y luego promovidos.
 - Consecuencia: no bloquear `/me` solo por tener rol administrativo; validar ownership en services.
 
-### Limpieza demo opt-in
+### Reset demo opt-in
 
-- Fecha aproximada: agosto 2026.
-- Decision: agregar scheduler configurable para limpiar datos demo cuando `hiverh.demo-cleanup.enabled=true`.
-- Motivo: mantener ambientes publicos de prueba controlados.
-- Consecuencia: preservar `admin` por configuracion y revisar tablas antes de cambiar schema.
+- Decision: reemplazar la limpieza diaria y por umbral con una restauración transaccional de un JSON de referencia cuando `DEMO_RESET_ENABLED=true`.
+- Motivo: recuperar las personas y los catálogos de prueba aun cuando se hayan modificado.
+- Consecuencia: usar una base de demo aislada y conservar una sola réplica activa al horario configurado.
 
 ### Tests versionados
 

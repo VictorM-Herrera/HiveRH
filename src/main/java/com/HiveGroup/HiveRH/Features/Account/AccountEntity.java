@@ -20,6 +20,9 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 public class AccountEntity implements UserDetails {
+    public static final String PRIMARY_ADMIN_USERNAME = "admin";
+    public static final String PRIMARY_ADMIN_EMAIL = "admin@hiverh.com";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_account;

@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:hiverh-${random.uuid};MODE=MySQL;NON_KEYWORDS=USER,MONTH,YEAR
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate.hbm2ddl.halt_on_error: true
+    show-sql: false
+  mail:
+    username: demo@example.invalid
+    password: test-only
+
+SECRET: local-integration-test-signing-key-only
+EXPIRATION: 600000
+
+hiverh:
+  demo-reset:
+    enabled: false

@@ -15,6 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+import static com.HiveGroup.HiveRH.Features.Account.AccountEntity.PRIMARY_ADMIN_EMAIL;
+import static com.HiveGroup.HiveRH.Features.Account.AccountEntity.PRIMARY_ADMIN_USERNAME;
+
 @Service
 @AllArgsConstructor
 public class AccountService {
@@ -51,6 +54,8 @@ public class AccountService {
 
     public ResponseAccountDTO save(NewAccountDTO newAccountDTO){
         validateCanCreateRole(newAccountDTO.rol());
+        validateNotPrimaryAdmin(newAccountDTO.user());
+        validateEmailIsNotReserved(newAccountDTO.email());
 
         AccountEntity entity = accountMapper.toEntity(newAccountDTO);
         entity.setPassword(
@@ -72,6 +77,7 @@ public class AccountService {
 
         AccountEntity account = accountRepository.findByUserOrEmail(identifier, identifier)
                 .orElseThrow(() -> new EntityNotFoundException("Cuenta inexistente", "AccountEntity"));
+        validateNotPrimaryAdmin(account.getUser());
         account.setRol(rol);
         accountRepository.save(account);
         refreshTokenService.revokeAllForAccount(account);
@@ -86,6 +92,8 @@ public class AccountService {
         }
 
         AccountEntity account = getCurrentAccount();
+        validateNotPrimaryAdmin(account.getUser());
+        validateEmailIsNotReserved(email);
         account.setEmail(email);
         accountRepository.save(account);
         refreshTokenService.revokeAllForAccount(account);
@@ -98,6 +106,7 @@ public class AccountService {
 
         AccountEntity account = getCurrentAccount();
 
+        validateNotPrimaryAdmin(account.getUser());
         if (!passwordEncoder.matches(currentPassword, account.getPassword())) {
             throw new AccessDeniedException("La contraseña actual no es correcta");
         }
@@ -121,6 +130,18 @@ public class AccountService {
         refreshTokenService.revokeAllForAccount(account);
 
         return accountMapper.toResponse(account);
+    }
+
+    private void validateNotPrimaryAdmin(String username) {
+        if (PRIMARY_ADMIN_USERNAME.equalsIgnoreCase(username)) {
+            throw new AccessDeniedException("No se puede modificar la cuenta admin principal");
+        }
+    }
+
+    private void validateEmailIsNotReserved(String email) {
+        if (PRIMARY_ADMIN_EMAIL.equalsIgnoreCase(email)) {
+            throw new AccessDeniedException("El email está reservado para la cuenta admin principal");
+        }
     }
 
     private void validateCanCreateRole(RolEnum rol) {

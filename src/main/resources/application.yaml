@@ -50,12 +50,9 @@ hiverh:
       same-site: ${REFRESH_COOKIE_SAME_SITE:Strict}
     cors:
       allowed-origins: ${FRONTEND_ORIGINS:http://localhost:4200}
-  demo-cleanup:
-    enabled: ${DEMO_CLEANUP_ENABLED:false}
-    daily-cron: "${DEMO_CLEANUP_DAILY_CRON:0 0 4 * * *}"
-    zone: ${DEMO_CLEANUP_ZONE:UTC}
-    max-records: ${DEMO_CLEANUP_MAX_RECORDS:5000}
-    threshold-initial-delay-ms: ${DEMO_CLEANUP_THRESHOLD_INITIAL_DELAY_MS:300000}
-    threshold-check-delay-ms: ${DEMO_CLEANUP_THRESHOLD_CHECK_DELAY_MS:900000}
-    include-catalog-data: ${DEMO_CLEANUP_INCLUDE_CATALOG_DATA:false}
-    preserved-account-users: ${DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS:admin}
+  demo-reset:
+    enabled: ${DEMO_RESET_ENABLED:false}
+    cron: "${DEMO_RESET_CRON:0 0 4 * * *}"
+    zone: ${DEMO_RESET_ZONE:America/Argentina/Buenos_Aires}
+    baseline: ${DEMO_RESET_BASELINE:classpath:demo/baseline.example.json}
+    admin-password: ${DEMO_RESET_ADMIN_PASSWORD:}
