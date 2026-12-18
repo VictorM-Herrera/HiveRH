@@ -46,6 +46,7 @@ The application reads its configuration from `src/main/resources/application.yam
 | `DEMO_RESET_ZONE` | Cron time zone | `America/Argentina/Buenos_Aires` |
 | `DEMO_RESET_BASELINE` | Baseline JSON resource | `classpath:demo/baseline.example.json` |
 | `DEMO_RESET_ADMIN_PASSWORD` | Demo admin password, required when the reset is enabled | — |
+| `DEMO_RESET_USER_PASSWORD` | Password for demo accounts marked ready to use | — |
 
 Example:
 
@@ -67,6 +68,7 @@ DEMO_RESET_CRON=0 0 4 * * *
 DEMO_RESET_ZONE=America/Argentina/Buenos_Aires
 DEMO_RESET_BASELINE=classpath:demo/baseline.example.json
 DEMO_RESET_ADMIN_PASSWORD=
+DEMO_RESET_USER_PASSWORD=
 ```
 
 For Gmail, use an application password instead of the personal account password.
@@ -95,9 +97,9 @@ The application expects at least one admin account to already exist in the datab
 
 ## Daily Demo Reset
 
-The scheduler restores a versioned [example baseline](src/main/resources/demo/baseline.example.json) at 04:00 Buenos Aires time. It replaces the managed business data and refresh sessions in one transaction. The example includes three employees, two staff users, branches, departments and positions. Set `DEMO_RESET_BASELINE` to a custom JSON resource to use different fictional data.
+The scheduler restores a versioned [example baseline](src/main/resources/demo/baseline.example.json) at 04:00 Buenos Aires time. It replaces the managed business data and refresh sessions in one transaction. The example includes three employees, two staff users, organizational catalogs, vacation requests, a leave request with a sample PDF, work schedules, a shift-change request and two payrolls. Dates are relative to the reset date. Set `DEMO_RESET_BASELINE` to a custom JSON resource to use different fictional data.
 
-Enable `DEMO_RESET_ENABLED` only against an isolated demo database and set `DEMO_RESET_ADMIN_PASSWORD` in the deployment environment. The reset restores `admin@hiverh.com` and the configured password. The primary admin's email, password and role are protected from API changes. Run the scheduler on a single API replica that stays awake at the scheduled time.
+Enable `DEMO_RESET_ENABLED` only against an isolated demo database and set `DEMO_RESET_ADMIN_PASSWORD` in the deployment environment. The example also requires `DEMO_RESET_USER_PASSWORD` for the ready-to-use accounts, while Sam uses the DNI as the initial password and must change it on first login. The reset restores `admin@hiverh.com` and the configured password. The primary admin's email, password and role are protected from API changes. Run the scheduler on a single API replica that stays awake at the scheduled time.
 
 ## Local Run
 

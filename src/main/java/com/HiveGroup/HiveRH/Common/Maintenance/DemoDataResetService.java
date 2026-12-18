@@ -14,6 +14,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.validation.Validator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -23,6 +24,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -50,14 +53,16 @@ public class DemoDataResetService {
     private final Validator validator;
     private final Resource baselineResource;
     private final String adminPassword;
+    private final String userPassword;
+    private final ZoneId zone;
 
     public DemoDataResetService(JdbcTemplate jdbc, EntityManager entities, AccountRepository accounts,
                                 PasswordEncoder passwordEncoder, ObjectMapper json, Validator validator,
                                 @Value("${hiverh.demo-reset.baseline}") Resource baselineResource,
-                                @Value("${hiverh.demo-reset.admin-password}") String adminPassword) {
-        if (adminPassword.isBlank() || adminPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalArgumentException("DEMO_RESET_ADMIN_PASSWORD must contain between 1 and 72 UTF-8 bytes");
-        }
+                                @Value("${hiverh.demo-reset.admin-password}") String adminPassword,
+                                @Value("${hiverh.demo-reset.user-password}") String userPassword,
+                                @Value("${hiverh.demo-reset.zone}") ZoneId zone) {
+        validatePassword(adminPassword, "DEMO_RESET_ADMIN_PASSWORD");
         this.jdbc = jdbc;
         this.entities = entities;
         this.accounts = accounts;
@@ -66,15 +71,28 @@ public class DemoDataResetService {
         this.validator = validator;
         this.baselineResource = baselineResource;
         this.adminPassword = adminPassword;
+        this.userPassword = userPassword;
+        this.zone = zone;
     }
 
     @Transactional
     public void restoreBaseline() {
         DemoBaseline baseline = readBaseline();
+        byte[] certificate = baseline.scenarios() == null ? null : readCertificate();
+        LocalDateTime now = LocalDateTime.now(zone);
         String adminHash = passwordEncoder.encode(adminPassword);
         Map<String, String> employeeHashes = new HashMap<>();
-        baseline.employees().forEach(person ->
-                employeeHashes.put(person.dni(), passwordEncoder.encode(person.dni())));
+        for (DemoBaseline.Person person : baseline.employees()) {
+            String password = person.dni();
+            if (person.usesDemoPassword()) {
+                validatePassword(userPassword, "DEMO_RESET_USER_PASSWORD");
+                if (userPassword.equals(person.dni())) {
+                    throw new IllegalStateException("A ready-to-use demo user cannot use their DNI as password");
+                }
+                password = userPassword;
+            }
+            employeeHashes.put(person.dni(), passwordEncoder.encode(password));
+        }
 
         TABLES.forEach(table -> jdbc.update("DELETE FROM `" + table + "`"));
         jdbc.update("DELETE FROM account WHERE LOWER(`user`) <> ?", PRIMARY_ADMIN_USERNAME);
@@ -88,7 +106,24 @@ public class DemoDataResetService {
         admin.setMustChangePassword(false);
         accounts.save(admin);
 
-        restoreOrganizationAndEmployees(baseline, employeeHashes);
+        Map<String, EmployeeEntity> employees = restoreOrganizationAndEmployees(baseline, employeeHashes);
+        if (baseline.scenarios() != null) {
+            new DemoScenarioSeeder(entities, now).restore(baseline.scenarios(), employees, certificate);
+        }
+    }
+
+    private static void validatePassword(String password, String variableName) {
+        if (password.isBlank() || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalArgumentException(variableName + " must contain between 1 and 72 UTF-8 bytes");
+        }
+    }
+
+    private byte[] readCertificate() {
+        try (var input = new ClassPathResource("demo/certificate-sample.pdf").getInputStream()) {
+            return input.readAllBytes();
+        } catch (IOException exception) {
+            throw new IllegalStateException("Unable to read the bundled demo certificate", exception);
+        }
     }
 
     private DemoBaseline readBaseline() {
@@ -116,7 +151,31 @@ public class DemoDataResetService {
                 throw new IllegalStateException("A demo employee has an invalid role, age at hire or salary");
             }
         }
+        validateScenarios(baseline);
         return baseline;
+    }
+
+    private void validateScenarios(DemoBaseline baseline) {
+        DemoBaseline.Scenarios scenarios = baseline.scenarios();
+        if (scenarios == null) {
+            return;
+        }
+        Set<String> exampleEmployees = requireUnique(List.of(scenarios.pendingVacationDni(),
+                scenarios.licenseAndApprovedVacationDni(), scenarios.rejectedVacationDni()));
+        for (String dni : exampleEmployees) {
+            requirePersonWithRole(baseline, dni, RolEnum.EMPLOYEE);
+        }
+        DemoBaseline.Person reviewer = requirePersonWithRole(baseline, scenarios.reviewerDni(), RolEnum.STAFF);
+        if (!reviewer.usesDemoPassword()) {
+            throw new IllegalStateException("The demo scenario reviewer must be ready to use");
+        }
+    }
+
+    private DemoBaseline.Person requirePersonWithRole(DemoBaseline baseline, String dni, RolEnum role) {
+        return baseline.employees().stream()
+                .filter(person -> person.dni().equals(dni) && person.role() == role)
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("Demo scenarios reference an unknown account for role " + role));
     }
 
     private Set<String> requireUnique(List<String> values) {
@@ -127,7 +186,8 @@ public class DemoDataResetService {
         return unique;
     }
 
-    private void restoreOrganizationAndEmployees(DemoBaseline baseline, Map<String, String> employeeHashes) {
+    private Map<String, EmployeeEntity> restoreOrganizationAndEmployees(DemoBaseline baseline,
+                                                                        Map<String, String> employeeHashes) {
         Map<String, BranchEntity> branches = new HashMap<>();
         for (DemoBaseline.Branch branch : baseline.branches()) {
             BranchEntity entity = BranchEntity.builder()
@@ -148,8 +208,10 @@ public class DemoDataResetService {
             entities.persist(position);
             positions.put(name, position);
         }
+        Map<String, EmployeeEntity> employees = new HashMap<>();
         for (DemoBaseline.Person person : baseline.employees()) {
             EmployeeEntity employee = createEmployee(person, employeeHashes.get(person.dni()));
+            employees.put(person.dni(), employee);
             EmployeeAssignmentEntity assignment = new EmployeeAssignmentEntity();
             assignment.setEmployee(employee);
             assignment.setBranch(branches.get(person.branch()));
@@ -158,6 +220,7 @@ public class DemoDataResetService {
             assignment.setStartDate(person.hireDate());
             entities.persist(assignment);
         }
+        return employees;
     }
 
     private EmployeeEntity createEmployee(DemoBaseline.Person person, String passwordHash) {
@@ -167,7 +230,7 @@ public class DemoDataResetService {
                 .password(passwordHash)
                 .rol(person.role())
                 .status(AccountStatus.ACTIVE)
-                .mustChangePassword(true)
+                .mustChangePassword(!person.usesDemoPassword())
                 .build();
         entities.persist(account);
 

@@ -56,3 +56,4 @@ hiverh:
     zone: ${DEMO_RESET_ZONE:America/Argentina/Buenos_Aires}
     baseline: ${DEMO_RESET_BASELINE:classpath:demo/baseline.example.json}
     admin-password: ${DEMO_RESET_ADMIN_PASSWORD:}
+    user-password: ${DEMO_RESET_USER_PASSWORD:}

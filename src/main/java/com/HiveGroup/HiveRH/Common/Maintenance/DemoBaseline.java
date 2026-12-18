@@ -19,7 +19,8 @@ record DemoBaseline(
         @NotEmpty List<@NotNull @Valid Branch> branches,
         @NotEmpty List<@NotBlank @Size(max = 100) String> departments,
         @NotEmpty List<@NotBlank @Size(max = 100) String> positions,
-        @NotEmpty List<@NotNull @Valid Person> employees
+        @NotEmpty List<@NotNull @Valid Person> employees,
+        @Valid Scenarios scenarios
 ) {
     record Branch(
             @NotBlank @Size(max = 100) String name,
@@ -41,6 +42,18 @@ record DemoBaseline(
             @NotNull RolEnum role,
             @NotBlank String branch,
             @NotBlank String department,
-            @NotBlank String position
+            @NotBlank String position,
+            Boolean readyToUse
+    ) {
+        boolean usesDemoPassword() {
+            return Boolean.TRUE.equals(readyToUse);
+        }
+    }
+
+    record Scenarios(
+            @NotBlank String pendingVacationDni,
+            @NotBlank String licenseAndApprovedVacationDni,
+            @NotBlank String rejectedVacationDni,
+            @NotBlank String reviewerDni
     ) {}
 }
