@@ -253,6 +253,36 @@ class AccountServiceTest {
         verify(accountRepository).save(entity);
     }
 
+    @Test
+    void primaryAdminCannotChangeItsEmailOrPassword() {
+        AccountEntity admin = authenticateAs(RolEnum.ADMIN);
+        admin.setUser("admin");
+
+        assertThrows(AccessDeniedException.class, () -> accountService.updateCurrentEmail("other@example.invalid"));
+        assertThrows(AccessDeniedException.class, () -> accountService.updateCurrentPassword("old", "NewPassword123"));
+        verifyNoInteractions(accountRepository, passwordEncoder, refreshTokenService);
+    }
+
+    @Test
+    void primaryAdminCannotBeDemotedEvenWhenLookedUpByEmail() {
+        authenticateAs(RolEnum.ADMIN);
+        AccountEntity admin = account("admin", RolEnum.ADMIN);
+        when(accountRepository.findByUserOrEmail(admin.getEmail(), admin.getEmail())).thenReturn(Optional.of(admin));
+
+        assertThrows(AccessDeniedException.class, () -> accountService.updateRole(admin.getEmail(), RolEnum.STAFF));
+        assertEquals(RolEnum.ADMIN, admin.getRol());
+        verify(accountRepository, never()).save(admin);
+        verifyNoInteractions(refreshTokenService);
+    }
+
+    @Test
+    void ordinaryAccountCannotClaimPrimaryAdminEmail() {
+        authenticateAs(RolEnum.EMPLOYEE);
+
+        assertThrows(AccessDeniedException.class, () -> accountService.updateCurrentEmail("Admin@hiverh.com"));
+        verifyNoInteractions(accountRepository, refreshTokenService);
+    }
+
     private AccountEntity authenticateAs(RolEnum rol) {
         AccountEntity currentAccount = account(rol.name().toLowerCase() + ".demo", rol);
         var authentication = new UsernamePasswordAuthenticationToken(

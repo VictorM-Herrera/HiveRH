@@ -49,7 +49,7 @@ public class AccountController {
     }
 
     @PatchMapping("/{identifier}/rol")
-    @Operation(summary = "Update account role", description = "Changes the role of an existing account by username, email, or employee DNI when the account username is the employee DNI.")
+    @Operation(summary = "Update account role", description = "Changes the role of an existing account by username, email, or employee DNI. The primary admin account is protected.")
     public ResponseEntity<ResponseAccountDTO> updateRole(
             @PathVariable String identifier,
             @Valid @RequestBody UpdateAccountRoleDTO request) {
@@ -57,13 +57,13 @@ public class AccountController {
     }
 
     @PatchMapping("/me/email")
-    @Operation(summary = "Update my email", description = "Updates the email address of the account associated with the authenticated token.")
+    @Operation(summary = "Update my email", description = "Updates the email address of the authenticated account. The primary admin account is protected.")
     public ResponseEntity<ResponseAccountDTO> updateMyEmail(@Valid @RequestBody UpdateAccountEmailDTO request) {
         return ResponseEntity.ok(accountService.updateCurrentEmail(request.email()));
     }
 
     @PatchMapping("/me/password")
-    @Operation(summary = "Update my password", description = "Updates the authenticated account password after validating the current password.")
+    @Operation(summary = "Update my password", description = "Updates the authenticated account password after validating the current password. The primary admin account is protected.")
     public ResponseEntity<ResponseAccountDTO> updateMyPassword(@Valid @RequestBody UpdateAccountPasswordDTO request) {
         return ResponseEntity.ok(accountService.updateCurrentPassword(
                 request.currentPassword(),

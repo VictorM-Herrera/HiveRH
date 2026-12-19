@@ -41,12 +41,12 @@ The application reads its configuration from `src/main/resources/application.yam
 | `REFRESH_COOKIE_SECURE` | Sends the refresh cookie only over HTTPS | `true` |
 | `REFRESH_COOKIE_SAME_SITE` | Authentication cookie SameSite policy | `Strict` |
 | `FRONTEND_ORIGINS` | Comma-separated exact CORS allowlist | `http://localhost:4200` |
-| `DEMO_CLEANUP_ENABLED` | Enables automatic demo data cleanup | `false` |
-| `DEMO_CLEANUP_DAILY_CRON` | Daily cleanup cron expression | `0 0 4 * * *` |
-| `DEMO_CLEANUP_ZONE` | Cron time zone | `UTC` |
-| `DEMO_CLEANUP_MAX_RECORDS` | Maximum record count before cleanup runs | `5000` |
-| `DEMO_CLEANUP_INCLUDE_CATALOG_DATA` | Also deletes branches, departments, positions, and payroll concepts | `true` |
-| `DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS` | Comma-separated users that are never deleted | `admin` |
+| `DEMO_RESET_ENABLED` | Enables the daily demo reset | `false` |
+| `DEMO_RESET_CRON` | Spring cron expression | `0 0 4 * * *` |
+| `DEMO_RESET_ZONE` | Cron time zone | `America/Argentina/Buenos_Aires` |
+| `DEMO_RESET_BASELINE` | Baseline JSON resource | `classpath:demo/baseline.example.json` |
+| `DEMO_RESET_ADMIN_PASSWORD` | Demo admin password, required when the reset is enabled | — |
+| `DEMO_RESET_USER_PASSWORD` | Password for demo accounts marked ready to use | — |
 
 Example:
 
@@ -63,12 +63,12 @@ REFRESH_COOKIE_NAME=hiverh_refresh
 REFRESH_COOKIE_SECURE=false
 REFRESH_COOKIE_SAME_SITE=Strict
 FRONTEND_ORIGINS=http://localhost:4200
-DEMO_CLEANUP_ENABLED=false
-DEMO_CLEANUP_DAILY_CRON=0 0 4 * * *
-DEMO_CLEANUP_ZONE=UTC
-DEMO_CLEANUP_MAX_RECORDS=5000
-DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true
-DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS=admin
+DEMO_RESET_ENABLED=false
+DEMO_RESET_CRON=0 0 4 * * *
+DEMO_RESET_ZONE=America/Argentina/Buenos_Aires
+DEMO_RESET_BASELINE=classpath:demo/baseline.example.json
+DEMO_RESET_ADMIN_PASSWORD=
+DEMO_RESET_USER_PASSWORD=
 ```
 
 For Gmail, use an application password instead of the personal account password.
@@ -95,20 +95,11 @@ Hibernate is configured with `ddl-auto: update`, so it can create or update tabl
 
 The application expects at least one admin account to already exist in the database used for testing.
 
-## Demo Cleanup
+## Daily Demo Reset
 
-Public demo environments can enable automatic data cleanup. The job deletes operational records and, when `DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true`, also deletes catalog data created from Swagger. Users listed in `DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS` are never deleted.
+The scheduler restores a versioned [example baseline](src/main/resources/demo/baseline.example.json) at 04:00 Buenos Aires time. It replaces the managed business data and refresh sessions in one transaction. The example includes three employees, two staff users, organizational catalogs, vacation requests, a leave request with a sample PDF, work schedules, a shift-change request and two payrolls. Dates are relative to the reset date. Set `DEMO_RESET_BASELINE` to a custom JSON resource to use different fictional data.
 
-For Railway, configure it with environment variables, for example:
-
-```properties
-DEMO_CLEANUP_ENABLED=true
-DEMO_CLEANUP_DAILY_CRON=0 0 4 * * *
-DEMO_CLEANUP_ZONE=UTC
-DEMO_CLEANUP_MAX_RECORDS=1000
-DEMO_CLEANUP_INCLUDE_CATALOG_DATA=true
-DEMO_CLEANUP_PRESERVED_ACCOUNT_USERS=admin
-```
+Enable `DEMO_RESET_ENABLED` only against an isolated demo database and set `DEMO_RESET_ADMIN_PASSWORD` in the deployment environment. The example also requires `DEMO_RESET_USER_PASSWORD` for the ready-to-use accounts, while Sam uses the DNI as the initial password and must change it on first login. The reset restores `admin@hiverh.com` and the configured password. The primary admin's email, password and role are protected from API changes. Run the scheduler on a single API replica that stays awake at the scheduled time.
 
 ## Local Run
 

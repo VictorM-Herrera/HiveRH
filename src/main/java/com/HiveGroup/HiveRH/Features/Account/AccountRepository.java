@@ -11,4 +11,6 @@ public interface AccountRepository extends JpaRepository<@NonNull AccountEntity,
 
     Optional<@NonNull AccountEntity> findByUser(String user);
 
+    Optional<@NonNull AccountEntity> findByUserIgnoreCase(String user);
+
 }

@@ -63,7 +63,7 @@ Este recorte aplica al frontend y al MVP 1.0; no elimina features del backend. P
 - `Vacation`: solicitudes de vacaciones.
 - `License`: licencias del empleado.
 - `Certificate`: certificados PDF asociados a licencias.
-- `Common/Maintenance`: scheduler opt-in para limpiar datos demo.
+- `Common/Maintenance`: scheduler diario opt-in para restaurar datos de demo desde un estado base.
 
 ## Flujos importantes
 
@@ -113,7 +113,7 @@ Vacaciones y licencias usan `AbsenceStatus`. El empleado puede eliminar/cancelar
 - Access JWT con `jjwt` y refresh tokens opacos persistidos como hash.
 - Swagger/OpenAPI con Springdoc.
 - Postman/IntelliJ HTTP Client para pruebas manuales.
-- Railway se menciona como posible entorno demo en README, principalmente por variables de cleanup.
+- El README documenta las variables del reset opt-in y el requisito de una réplica activa al horario elegido.
 
 ## Supuestos relevantes
 

@@ -47,7 +47,6 @@ import java.util.Objects;
 @AllArgsConstructor
 public class EmployeeService {
 
-    private static final String PROTECTED_ADMIN_USER = "admin";
 
     private final EmployeeRepository employeeRepository;
     private final BranchRepository branchRepository;
@@ -394,6 +393,9 @@ public class EmployeeService {
 
         AccountEntity linkedAccount = employee.getAccount();
 
+        if (isProtectedAdminAccount(linkedAccount)) {
+            throw new IllegalArgumentException("No se puede modificar el usuario de la cuenta admin principal");
+        }
         accountRepository.findByUser(newDni)
                 .filter(existingAccount -> linkedAccount == null
                         || !Objects.equals(existingAccount.getId_account(), linkedAccount.getId_account()))
@@ -429,7 +431,7 @@ public class EmployeeService {
     }
 
     private boolean isProtectedAdminAccount(AccountEntity account) {
-        return account != null && PROTECTED_ADMIN_USER.equalsIgnoreCase(account.getUser());
+        return account != null && AccountEntity.PRIMARY_ADMIN_USERNAME.equalsIgnoreCase(account.getUser());
     }
 
     private void disableLinkedAccount(EmployeeEntity employee) {
